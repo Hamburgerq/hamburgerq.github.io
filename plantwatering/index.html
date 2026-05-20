@@ -635,6 +635,14 @@
                         icon.className = 'watering-icon';
                         icon.style.backgroundColor = p.color;
                         icon.innerHTML = dayRecs.length > 1 ? '' : (dayRecs[0].time === 'morning' ? '☼' : '☾');
+                        
+                        // Check for saved notes and apply a border/tooltip
+                        const notes = dayRecs.filter(r => r.note && r.note.trim() !== '');
+                        if (notes.length > 0) {
+                            icon.classList.add('ring-2', 'ring-gray-800');
+                            icon.title = notes.map(r => r.note).join(' | ');
+                        }
+
                         logs.appendChild(icon);
                     }
                 });
