@@ -285,7 +285,7 @@
             <div class="flex flex-col gap-2 flex-1 w-full min-w-[280px]">
                 <h3 class="text-xl font-bold text-gray-800 mb-2">Fertilizer Calculator</h3>
                 <button onclick="reverseCalc()" id="reverseCalcBtn" class="w-fit px-2 py-1 rounded-lg text-base bg-emerald-600 hover:bg-emerald-800 text-white font-semibold transition-all">
-                    Water 🡆 Dosage
+                    Water > Dosage
                 </button>
                 <div class="flex justify-between items-center">
                     <label class="block text-base font-medium text-gray-700">Dilution ratio :</label>
@@ -907,13 +907,13 @@
                 fertilizerDoseInput.classList.remove("bg-gray-300");
                 waterAmountInput.setAttribute("disabled", "");
                 waterAmountInput.classList.add("bg-gray-300");
-                reverseCalcBtn.textContent = "Water 🡄 Dosage"
+                reverseCalcBtn.textContent = "Water < Dosage"
             } else {
                 waterAmountInput.removeAttribute("disabled");
                 waterAmountInput.classList.remove("bg-gray-300");
                 fertilizerDoseInput.setAttribute("disabled", "");
                 fertilizerDoseInput.classList.add("bg-gray-300");
-                reverseCalcBtn.textContent = "Water 🡆 Dosage"
+                reverseCalcBtn.textContent = "Water > Dosage"
             }
         }
 
