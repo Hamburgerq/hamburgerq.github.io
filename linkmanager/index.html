@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LearnVault — Personal Learning Links & Notes Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind Configuration for Dark Mode & Custom Colors -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#172033',
+                            950: '#0B1120',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-2.5 shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm shadow-indigo-500/30">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-none">LearnVault</h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5 hidden sm:block">Local Knowledge & Link Hub</p>
+                </div>
+            </div>
+
+            <!-- Live Search Bar -->
+            <div class="flex-1 max-w-xl relative">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    placeholder="Search links, notes, URLs, or groups..." 
+                    class="w-full pl-10 pr-10 py-2 bg-slate-100 dark:bg-slate-800/90 border border-transparent focus:border-indigo-500 dark:focus:border-indigo-400 focus:bg-white dark:focus:bg-slate-900 rounded-xl text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                >
+                <button 
+                    id="clearSearchBtn" 
+                    onclick="clearSearch()" 
+                    class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                    title="Clear search"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Right Actions -->
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Export / Import Dropdown Trigger -->
+                <div class="relative">
+                    <button 
+                        id="dataMenuBtn" 
+                        onclick="toggleDataMenu()" 
+                        class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors"
+                        title="Backup & Restore Data"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+                        </svg>
+                    </button>
+                    <!-- Dropdown Menu -->
+                    <div id="dataMenuDropdown" class="hidden absolute right-0 mt-2 w-56 rounded-xl bg-white dark:bg-slate-800 shadow-lg border border-slate-200 dark:border-slate-700 py-1.5 z-50">
+                        <div class="px-3 py-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wider">Data Management</div>
+                        <button onclick="exportData()" class="w-full text-left px-3.5 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/70 flex items-center gap-2.5">
+                            <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            Export JSON Backup
+                        </button>
+                        <label class="w-full text-left px-3.5 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/70 flex items-center gap-2.5 cursor-pointer">
+                            <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                            </svg>
+                            Import JSON Backup
+                            <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importData(event)">
+                        </label>
+                        <div class="border-t border-slate-100 dark:border-slate-700 my-1"></div>
+                        <button onclick="openConfirmModal('clearAll')" class="w-full text-left px-3.5 py-2 text-sm text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 flex items-center gap-2.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                            Reset All Data
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Theme Toggle Button -->
+                <button 
+                    onclick="toggleTheme()" 
+                    class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors"
+                    title="Toggle Light/Dark Mode"
+                >
+                    <!-- Sun Icon (shown in dark mode) -->
+                    <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    <!-- Moon Icon (shown in light mode) -->
+                    <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                </button>
+
+                <!-- Primary Add Link Button -->
+                <button 
+                    onclick="openLinkModal()" 
+                    class="px-3.5 py-2.5 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-sm font-medium rounded-xl shadow-sm shadow-indigo-500/20 flex items-center gap-1.5 transition-all"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                    <span class="hidden sm:inline">Add Link</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sample Data Banner (Visible only when sample data is present) -->
+    <div id="sampleBanner" class="hidden bg-indigo-50 dark:bg-indigo-950/60 border-b border-indigo-100 dark:border-indigo-900/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 text-indigo-800 dark:text-indigo-200">
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-indigo-200 dark:bg-indigo-800 text-indigo-700 dark:text-indigo-200 font-bold text-xs">i</span>
+                <span>Welcome! You're viewing sample learning resources. All changes save automatically to your browser.</span>
+            </div>
+            <button 
+                onclick="clearSampleData()" 
+                class="px-3 py-1 rounded-lg bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-300 font-medium border border-indigo-200 dark:border-indigo-700 hover:bg-indigo-100 dark:hover:bg-slate-700 transition-colors shrink-0"
+            >
+                Clear Sample Data
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-8">
+        
+        <!-- Left Sidebar: Groups / Categories -->
+        <aside class="w-full lg:w-64 shrink-0">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Learning Groups</h2>
+                <button 
+                    onclick="openGroupModal()" 
+                    class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition-colors"
+                >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                    New Group
+                </button>
+            </div>
+
+            <!-- Horizontal Scroll on Mobile, Vertical List on Desktop -->
+            <nav id="groupList" class="flex lg:flex-col gap-1.5 overflow-x-auto pb-2 lg:pb-0 no-scrollbar">
+                <!-- Groups dynamically rendered here -->
+            </nav>
+        </aside>
+
+        <!-- Right Content Area: Links Grid -->
+        <section class="flex-1 min-w-0">
+            <!-- Section Header -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+                <div class="flex items-center gap-3">
+                    <span id="activeGroupDot" class="w-3 h-3 rounded-full bg-indigo-500 hidden"></span>
+                    <h2 id="activeGroupTitle" class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">All Links</h2>
+                    <span id="linkCountBadge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+                </div>
+
+                <!-- Sort Selector -->
+                <div class="flex items-center gap-2 text-sm">
+                    <label for="sortSelect" class="text-slate-500 dark:text-slate-400 text-xs font-medium">Sort:</label>
+                    <select 
+                        id="sortSelect" 
+                        onchange="renderLinks()" 
+                        class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                    >
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="az">Title (A–Z)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Cards Grid -->
+            <div id="linksGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                <!-- Link cards rendered here -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden py-16 px-4 text-center bg-white dark:bg-slate-900/50 rounded-2xl border border-dashed border-slate-300 dark:border-slate-800">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto flex items-center justify-center mb-3">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                    </svg>
+                </div>
+                <h3 id="emptyStateTitle" class="text-base font-semibold text-slate-900 dark:text-white">No learning links found</h3>
+                <p id="emptyStateDesc" class="text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-1 mb-5">Save helpful articles, documentation, tutorials, and quick study notes for easy access anytime.</p>
+                <button 
+                    onclick="openLinkModal()" 
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl transition-colors"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Add Your First Link
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800/80 py-5 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400 dark:text-slate-500">
+            <p>Stored 100% locally in your browser via <code class="font-mono text-slate-500 dark:text-slate-400">localStorage</code>.</p>
+            <p>Use Export JSON regularly to keep an offline backup.</p>
+        </div>
+    </footer>
+
+    <!-- MODAL 1: Add / Edit Link Modal -->
+    <div id="linkModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-fade-in">
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <h3 id="linkModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Add Learning Link</h3>
+                <button onclick="closeLinkModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form id="linkForm" onsubmit="saveLink(event)" class="p-6 space-y-4">
+                <input type="hidden" id="linkId">
+                
+                <div>
+                    <label for="linkUrl" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Website URL *</label>
+                    <input 
+                        type="text" 
+                        id="linkUrl" 
+                        required 
+                        placeholder="https://developer.mozilla.org/..." 
+                        class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    >
+                </div>
+
+                <div>
+                    <label for="linkTitle" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Title *</label>
+                    <input 
+                        type="text" 
+                        id="linkTitle" 
+                        required 
+                        placeholder="e.g., MDN Web Docs — CSS Grid Guide" 
+                        class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    >
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="linkGroup" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Group / Category</label>
+                        <button type="button" onclick="quickCreateGroupFromLinkModal()" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">+ Create New Group</button>
+                    </div>
+                    <select 
+                        id="linkGroup" 
+                        class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    >
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+
+                <div>
+                    <label for="linkNotes" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Learning Notes & Key Takeaways</label>
+                    <textarea 
+                        id="linkNotes" 
+                        rows="3" 
+                        placeholder="Summarize what you learned, key concepts, or why you saved this link..." 
+                        class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+                    ></textarea>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeLinkModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-500/20 transition-colors">
+                        Save Link
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Add / Edit Group Modal -->
+    <div id="groupModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <h3 id="groupModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Create New Group</h3>
+                <button onclick="closeGroupModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form id="groupForm" onsubmit="saveGroup(event)" class="p-6 space-y-4">
+                <input type="hidden" id="groupId">
+                
+                <div>
+                    <label for="groupName" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Group Name *</label>
+                    <input 
+                        type="text" 
+                        id="groupName" 
+                        required 
+                        placeholder="e.g., AI & Machine Learning" 
+                        class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    >
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Color Tag</label>
+                    <div id="colorPickerGrid" class="flex flex-wrap gap-2.5">
+                        <!-- Color swatches injected via JS -->
+                    </div>
+                    <input type="hidden" id="groupColor" value="indigo">
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeGroupModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-500/20 transition-colors">
+                        Save Group
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Custom Confirmation Dialog (Replaces native confirm) -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full border border-slate-200 dark:border-slate-800 shadow-2xl p-6">
+            <div class="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-4">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+            </div>
+            <h3 id="confirmTitle" class="text-base font-bold text-slate-900 dark:text-white">Confirm Action</h3>
+            <p id="confirmMessage" class="text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">Are you sure you want to proceed?</p>
+            <div class="mt-6 flex items-center justify-end gap-2.5">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    Cancel
+                </button>
+                <button id="confirmActionBtn" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white transition-colors">
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Application Logic -->
+    <script>
+        /**
+         * LearnVault — Client-Side Learning Links & Notes Hub
+         * Architecture: Pure Vanilla JS with localStorage persistence, defensive parsing,
+         * and clean DOM rendering.
+         */
+
+        // Storage Keys
+        const STORAGE_KEYS = {
+            LINKS: 'learnvault_links_v1',
+            GROUPS: 'learnvault_groups_v1',
+            THEME: 'learnvault_theme_v1',
+            SAMPLE_FLAG: 'learnvault_has_sample_v1'
+        };
+
+        // Available Color Palette for Groups
+        const GROUP_COLORS = {
+            indigo:  { label: 'Indigo',  dot: 'bg-indigo-500',  badge: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/70 dark:text-indigo-300 dark:border-indigo-800/80' },
+            emerald: { label: 'Emerald', dot: 'bg-emerald-500', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800/80' },
+            amber:   { label: 'Amber',   dot: 'bg-amber-500',   badge: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-800/80' },
+            rose:    { label: 'Rose',    dot: 'bg-rose-500',    badge: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/70 dark:text-rose-300 dark:border-rose-800/80' },
+            sky:     { label: 'Sky',     dot: 'bg-sky-500',     badge: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/70 dark:text-sky-300 dark:border-sky-800/80' },
+            purple:  { label: 'Purple',  dot: 'bg-purple-500',  badge: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/70 dark:text-purple-300 dark:border-purple-800/80' },
+            slate:   { label: 'Slate',   dot: 'bg-slate-500',   badge: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700' }
+        };
+
+        // Default Initial Groups
+        const DEFAULT_GROUPS = [
+            { id: 'grp_prog', name: 'Programming', color: 'indigo' },
+            { id: 'grp_ai',   name: 'AI & ML',     color: 'purple' },
+            { id: 'grp_des',  name: 'Design',      color: 'rose' },
+            { id: 'grp_gen',  name: 'General',     color: 'slate' }
+        ];
+
+        // Sample Learning Links for First-Time Visitors
+        const SAMPLE_LINKS = [
+            {
+                id: 'lnk_sample_1',
+                title: 'MDN Web Docs — JavaScript Guide',
+                url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide',
+                groupId: 'grp_prog',
+                notes: 'Comprehensive reference for closures, async/await, prototypes, and modern ES6+ features.',
+                createdAt: Date.now() - 3600000 * 5,
+                isSample: true
+            },
+            {
+                id: 'lnk_sample_2',
+                title: 'The Illustrated Transformer — Jay Alammar',
+                url: 'https://jalammar.github.io/illustrated-transformer/',
+                groupId: 'grp_ai',
+                notes: 'Visual breakdown of self-attention mechanisms, encoder-decoder stacks, and positional encoding.',
+                createdAt: Date.now() - 3600000 * 3,
+                isSample: true
+            },
+            {
+                id: 'lnk_sample_3',
+                title: 'Refactoring UI — Design Tips for Developers',
+                url: 'https://www.refactoringui.com/',
+                groupId: 'grp_des',
+                notes: 'Key rules: start with too much white space, use subtle borders instead of heavy shadows, establish visual hierarchy.',
+                createdAt: Date.now() - 3600000 * 2,
+                isSample: true
+            },
+            {
+                id: 'lnk_sample_4',
+                title: 'Feynman Technique for Active Learning',
+                url: 'https://fs.blog/feynman-technique/',
+                groupId: 'grp_gen',
+                notes: '4 steps: 1) Choose a concept, 2) Teach it simply, 3) Identify knowledge gaps, 4) Review and simplify.',
+                createdAt: Date.now() - 3600000 * 1,
+                isSample: true
+            }
+        ];
+
+        // Application State
+        let state = {
+            groups: [],
+            links: [],
+            activeGroupId: 'ALL',
+            searchQuery: '',
+            pendingConfirmCallback: null,
+            returnToLinkModalAfterGroupCreate: false
+        };
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            loadData();
+            setupEventListeners();
+            renderAll();
+        });
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+        }
+
+        function loadData() {
+            try {
+                const rawGroups = localStorage.getItem(STORAGE_KEYS.GROUPS);
+                const rawLinks = localStorage.getItem(STORAGE_KEYS.LINKS);
+
+                if (!rawGroups && !rawLinks) {
+                    // First-time visit: populate defaults & sample data
+                    state.groups = [...DEFAULT_GROUPS];
+                    state.links = [...SAMPLE_LINKS];
+                    saveStateToStorage();
+                } else {
+                    state.groups = rawGroups ? JSON.parse(rawGroups) : [...DEFAULT_GROUPS];
+                    state.links = rawLinks ? JSON.parse(rawLinks) : [];
+                    if (state.groups.length === 0) {
+                        state.groups = [{ id: 'grp_gen', name: 'General', color: 'slate' }];
+                    }
+                }
+            } catch (err) {
+                console.error('Error loading from localStorage:', err);
+                state.groups = [...DEFAULT_GROUPS];
+                state.links = [];
+                showToast('Recovered from storage error.', 'error');
+            }
+        }
+
+        function saveStateToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.GROUPS, JSON.stringify(state.groups));
+                localStorage.setItem(STORAGE_KEYS.LINKS, JSON.stringify(state.links));
+            } catch (err) {
+                console.error('Failed to save to localStorage:', err);
+                showToast('Storage quota exceeded. Please export a backup.', 'error');
+            }
+        }
+
+        function setupEventListeners() {
+            // Live Search
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', (e) => {
+                state.searchQuery = e.target.value.trim();
+                document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.searchQuery);
+                renderLinks();
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', (e) => {
+                const menu = document.getElementById('dataMenuDropdown');
+                const btn = document.getElementById('dataMenuBtn');
+                if (!menu.contains(e.target) && !btn.contains(e.target)) {
+                    menu.classList.add('hidden');
+                }
+            });
+
+            // Keyboard shortcuts (Escape to close modals)
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeLinkModal();
+                    closeGroupModal();
+                    closeConfirmModal();
+                    document.getElementById('dataMenuDropdown').classList.add('hidden');
+                }
+            });
+        }
+
+        // --- Rendering Functions ---
+        function renderAll() {
+            updateSampleBanner();
+            renderGroups();
+            renderLinks();
+        }
+
+        function updateSampleBanner() {
+            const hasSamples = state.links.some(link => link.isSample);
+            document.getElementById('sampleBanner').classList.toggle('hidden', !hasSamples);
+        }
+
+        function renderGroups() {
+            const container = document.getElementById('groupList');
+            container.innerHTML = '';
+
+            // 1. "All Links" Navigation Item
+            const allActive = state.activeGroupId === 'ALL';
+            const allBtn = document.createElement('button');
+            allBtn.onclick = () => selectGroup('ALL');
+            allBtn.className = `shrink-0 lg:w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                allActive 
+                ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/20' 
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/80'
+            }`;
+            allBtn.innerHTML = `
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 ${allActive ? 'text-indigo-200' : 'text-slate-400'}" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                    </svg>
+                    <span>All Links</span>
+                </div>
+                <span class="ml-2 text-xs px-2 py-0.5 rounded-full ${allActive ? 'bg-indigo-500 text-white' : 'bg-slate-200/80 dark:bg-slate-800 text-slate-500 dark:text-slate-400'}">
+                    ${state.links.length}
+                </span>
+            `;
+            container.appendChild(allBtn);
+
+            // 2. Custom Groups
+            state.groups.forEach(group => {
+                const count = state.links.filter(l => l.groupId === group.id).length;
+                const isActive = state.activeGroupId === group.id;
+                const colorMeta = GROUP_COLORS[group.color] || GROUP_COLORS.slate;
+
+                const wrapper = document.createElement('div');
+                wrapper.className = `group relative shrink-0 lg:w-full flex items-center justify-between rounded-xl transition-all ${
+                    isActive 
+                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm ring-1 ring-slate-200 dark:ring-slate-700' 
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/80'
+                }`;
+
+                wrapper.innerHTML = `
+                    <button onclick="selectGroup('${group.id}')" class="flex-1 flex items-center justify-between px-3.5 py-2.5 text-sm font-medium text-left min-w-0">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full ${colorMeta.dot} shrink-0"></span>
+                            <span class="truncate">${escapeHtml(group.name)}</span>
+                        </div>
+                        <span class="ml-2 text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700/80 text-slate-500 dark:text-slate-400 shrink-0 group-hover:lg:hidden">
+                            ${count}
+                        </span>
+                    </button>
+                    <div class="hidden lg:group-hover:flex items-center pr-2 gap-0.5">
+                        <button onclick="openGroupModal('${group.id}')" title="Rename / Edit Group" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-700">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                            </svg>
+                        </button>
+                        ${state.groups.length > 1 ? `
+                        <button onclick="confirmDeleteGroup('${group.id}')" title="Delete Group" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-700">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
+                        ` : ''}
+                    </div>
+                `;
+                container.appendChild(wrapper);
+            });
+        }
+
+        function renderLinks() {
+            const grid = document.getElementById('linksGrid');
+            const emptyState = document.getElementById('emptyState');
+            const titleEl = document.getElementById('activeGroupTitle');
+            const dotEl = document.getElementById('activeGroupDot');
+            const countBadge = document.getElementById('linkCountBadge');
+
+            // Update Header Title & Dot
+            if (state.activeGroupId === 'ALL') {
+                titleEl.textContent = 'All Links';
+                dotEl.classList.add('hidden');
+            } else {
+                const grp = state.groups.find(g => g.id === state.activeGroupId);
+                if (grp) {
+                    titleEl.textContent = grp.name;
+                    const colorMeta = GROUP_COLORS[grp.color] || GROUP_COLORS.slate;
+                    dotEl.className = `w-3 h-3 rounded-full ${colorMeta.dot}`;
+                    dotEl.classList.remove('hidden');
+                }
+            }
+
+            // Filter Links
+            const q = state.searchQuery.toLowerCase();
+            let filtered = state.links.filter(link => {
+                // Group filter
+                if (state.activeGroupId !== 'ALL' && link.groupId !== state.activeGroupId) {
+                    return false;
+                }
+                // Search filter
+                if (q) {
+                    const grp = state.groups.find(g => g.id === link.groupId);
+                    const grpName = grp ? grp.name.toLowerCase() : '';
+                    return (
+                        link.title.toLowerCase().includes(q) ||
+                        link.url.toLowerCase().includes(q) ||
+                        (link.notes && link.notes.toLowerCase().includes(q)) ||
+                        grpName.includes(q)
+                    );
+                }
+                return true;
+            });
+
+            // Sort Links
+            const sortBy = document.getElementById('sortSelect').value;
+            filtered.sort((a, b) => {
+                if (sortBy === 'newest') return b.createdAt - a.createdAt;
+                if (sortBy === 'oldest') return a.createdAt - b.createdAt;
+                if (sortBy === 'az') return a.title.localeCompare(b.title);
+                return 0;
+            });
+
+            countBadge.textContent = filtered.length;
+            grid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                if (state.searchQuery) {
+                    document.getElementById('emptyStateTitle').textContent = 'No matching links';
+                    document.getElementById('emptyStateDesc').textContent = `No results found for "${state.searchQuery}". Try another keyword or clear your search.`;
+                } else {
+                    document.getElementById('emptyStateTitle').textContent = 'No learning links here yet';
+                    document.getElementById('emptyStateDesc').textContent = 'Save helpful articles, documentation, tutorials, and quick study notes for easy access anytime.';
+                }
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            filtered.forEach(link => {
+                const group = state.groups.find(g => g.id === link.groupId) || { name: 'General', color: 'slate' };
+                const colorMeta = GROUP_COLORS[group.color] || GROUP_COLORS.slate;
+                const domain = extractDomain(link.url);
+                const faviconUrl = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
+
+                const card = document.createElement('article');
+                card.className = 'group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 flex flex-col justify-between hover:shadow-md hover:border-indigo-300 dark:hover:border-indigo-500/50 transition-all duration-200';
+
+                card.innerHTML = `
+                    <div>
+                        <!-- Top Row: Group Pill & Quick Actions -->
+                        <div class="flex items-center justify-between gap-2 mb-3.5">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${colorMeta.badge}">
+                                <span class="w-1.5 h-1.5 rounded-full ${colorMeta.dot}"></span>
+                                ${escapeHtml(group.name)}
+                            </span>
+
+                            <div class="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                                <button 
+                                    onclick="copyUrl('${escapeAttr(link.url)}')" 
+                                    title="Copy URL" 
+                                    class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                    </svg>
+                                </button>
+                                <button 
+                                    onclick="openLinkModal('${link.id}')" 
+                                    title="Edit Link & Notes" 
+                                    class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                </button>
+                                <button 
+                                    onclick="confirmDeleteLink('${link.id}')" 
+                                    title="Delete Link" 
+                                    class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Favicon & Title -->
+                        <div class="flex items-start gap-3 mb-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-center shrink-0 overflow-hidden mt-0.5">
+                                <img 
+                                    src="${faviconUrl}" 
+                                    alt="" 
+                                    class="w-5 h-5 object-contain"
+                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+                                >
+                                <svg class="w-4 h-4 text-slate-400 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                                </svg>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <a 
+                                    href="${escapeAttr(link.url)}" 
+                                    target="_blank" 
+                                    rel="noopener noreferrer" 
+                                    class="text-base font-semibold text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 line-clamp-2 leading-snug transition-colors"
+                                >
+                                    ${escapeHtml(link.title)}
+                                </a>
+                                <p class="text-xs text-slate-400 dark:text-slate-500 truncate mt-0.5">${escapeHtml(domain)}</p>
+                            </div>
+                        </div>
+
+                        <!-- Learning Notes Box -->
+                        ${link.notes ? `
+                        <div class="mt-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line">
+                            ${escapeHtml(link.notes)}
+                        </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- Card Footer: Open Link CTA -->
+                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
+                        <span class="text-[11px] text-slate-400">${formatDate(link.createdAt)}</span>
+                        <a 
+                            href="${escapeAttr(link.url)}" 
+                            target="_blank" 
+                            rel="noopener noreferrer" 
+                            class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300"
+                        >
+                            Open Resource
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                            </svg>
+                        </a>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- Group Management Actions ---
+        function selectGroup(groupId) {
+            state.activeGroupId = groupId;
+            renderGroups();
+            renderLinks();
+        }
+
+        function openGroupModal(groupId = null) {
+            const modal = document.getElementById('groupModal');
+            const titleEl = document.getElementById('groupModalTitle');
+            const idInput = document.getElementById('groupId');
+            const nameInput = document.getElementById('groupName');
+            const colorInput = document.getElementById('groupColor');
+
+            if (groupId) {
+                const grp = state.groups.find(g => g.id === groupId);
+                if (!grp) return;
+                titleEl.textContent = 'Edit Group';
+                idInput.value = grp.id;
+                nameInput.value = grp.name;
+                colorInput.value = grp.color;
+            } else {
+                titleEl.textContent = 'Create New Group';
+                idInput.value = '';
+                nameInput.value = '';
+                colorInput.value = 'indigo';
+            }
+
+            renderColorSwatches(colorInput.value);
+            modal.classList.remove('hidden');
+            setTimeout(() => nameInput.focus(), 50);
+        }
+
+        function closeGroupModal() {
+            document.getElementById('groupModal').classList.add('hidden');
+            state.returnToLinkModalAfterGroupCreate = false;
+        }
+
+        function renderColorSwatches(selectedColor) {
+            const grid = document.getElementById('colorPickerGrid');
+            grid.innerHTML = '';
+            Object.entries(GROUP_COLORS).forEach(([key, meta]) => {
+                const isSelected = key === selectedColor;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => {
+                    document.getElementById('groupColor').value = key;
+                    renderColorSwatches(key);
+                };
+                btn.className = `w-8 h-8 rounded-full flex items-center justify-center transition-transform ${meta.dot} ${
+                    isSelected ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-white dark:ring-offset-slate-900 scale-110' : 'opacity-80 hover:opacity-100'
+                }`;
+                btn.title = meta.label;
+                if (isSelected) {
+                    btn.innerHTML = `<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+                }
+                grid.appendChild(btn);
+            });
+        }
+
+        function saveGroup(e) {
+            e.preventDefault();
+            const id = document.getElementById('groupId').value;
+            const name = document.getElementById('groupName').value.trim();
+            const color = document.getElementById('groupColor').value;
+
+            if (!name) return;
+
+            let newGroupId = id;
+            if (id) {
+                const idx = state.groups.findIndex(g => g.id === id);
+                if (idx !== -1) {
+                    state.groups[idx] = { ...state.groups[idx], name, color };
+                    showToast('Group updated');
+                }
+            } else {
+                newGroupId = 'grp_' + Date.now();
+                state.groups.push({ id: newGroupId, name, color });
+                showToast(`Created group "${name}"`);
+            }
+
+            saveStateToStorage();
+            const shouldReturn = state.returnToLinkModalAfterGroupCreate;
+            closeGroupModal();
+            renderAll();
+
+            if (shouldReturn) {
+                populateGroupSelect(newGroupId);
+            }
+        }
+
+        function confirmDeleteGroup(groupId) {
+            const grp = state.groups.find(g => g.id === groupId);
+            if (!grp) return;
+
+            const fallbackGroup = state.groups.find(g => g.id !== groupId);
+            openConfirmModal(
+                'custom',
+                `Delete "${grp.name}"?`,
+                `Links inside this group will be safely moved to "${fallbackGroup.name}".`,
+                () => {
+                    // Reassign links to fallback group
+                    state.links = state.links.map(l => l.groupId === groupId ? { ...l, groupId: fallbackGroup.id } : l);
+                    state.groups = state.groups.filter(g => g.id !== groupId);
+                    if (state.activeGroupId === groupId) {
+                        state.activeGroupId = 'ALL';
+                    }
+                    saveStateToStorage();
+                    renderAll();
+                    showToast(`Group "${grp.name}" deleted`);
+                }
+            );
+        }
+
+        function quickCreateGroupFromLinkModal() {
+            state.returnToLinkModalAfterGroupCreate = true;
+            openGroupModal();
+        }
+
+        // --- Link Management Actions ---
+        function populateGroupSelect(selectedId = null) {
+            const select = document.getElementById('linkGroup');
+            select.innerHTML = '';
+            state.groups.forEach(grp => {
+                const opt = document.createElement('option');
+                opt.value = grp.id;
+                opt.textContent = grp.name;
+                select.appendChild(opt);
+            });
+
+            if (selectedId && state.groups.some(g => g.id === selectedId)) {
+                select.value = selectedId;
+            } else if (state.activeGroupId !== 'ALL' && state.groups.some(g => g.id === state.activeGroupId)) {
+                select.value = state.activeGroupId;
+            }
+        }
+
+        function openLinkModal(linkId = null) {
+            const modal = document.getElementById('linkModal');
+            const titleEl = document.getElementById('linkModalTitle');
+            const idInput = document.getElementById('linkId');
+            const urlInput = document.getElementById('linkUrl');
+            const nameInput = document.getElementById('linkTitle');
+            const notesInput = document.getElementById('linkNotes');
+
+            if (linkId) {
+                const link = state.links.find(l => l.id === linkId);
+                if (!link) return;
+                titleEl.textContent = 'Edit Learning Link';
+                idInput.value = link.id;
+                urlInput.value = link.url;
+                nameInput.value = link.title;
+                notesInput.value = link.notes || '';
+                populateGroupSelect(link.groupId);
+            } else {
+                titleEl.textContent = 'Add Learning Link';
+                idInput.value = '';
+                urlInput.value = '';
+                nameInput.value = '';
+                notesInput.value = '';
+                populateGroupSelect();
+            }
+
+            modal.classList.remove('hidden');
+            setTimeout(() => urlInput.focus(), 50);
+        }
+
+        function closeLinkModal() {
+            document.getElementById('linkModal').classList.add('hidden');
+        }
+
+        function saveLink(e) {
+            e.preventDefault();
+            const id = document.getElementById('linkId').value;
+            let url = document.getElementById('linkUrl').value.trim();
+            const title = document.getElementById('linkTitle').value.trim();
+            const groupId = document.getElementById('linkGroup').value;
+            const notes = document.getElementById('linkNotes').value.trim();
+
+            if (!url || !title) return;
+
+            // Ensure URL has a valid protocol
+            if (!/^https?:\/\//i.test(url)) {
+                url = 'https://' + url;
+            }
+
+            if (id) {
+                const idx = state.links.findIndex(l => l.id === id);
+                if (idx !== -1) {
+                    state.links[idx] = {
+                        ...state.links[idx],
+                        url,
+                        title,
+                        groupId,
+                        notes,
+                        isSample: false
+                    };
+                    showToast('Link updated');
+                }
+            } else {
+                const newLink = {
+                    id: 'lnk_' + Date.now(),
+                    url,
+                    title,
+                    groupId,
+                    notes,
+                    createdAt: Date.now(),
+                    isSample: false
+                };
+                state.links.unshift(newLink);
+                showToast('Learning link saved');
+            }
+
+            saveStateToStorage();
+            closeLinkModal();
+            renderAll();
+        }
+
+        function confirmDeleteLink(linkId) {
+            const link = state.links.find(l => l.id === linkId);
+            if (!link) return;
+
+            openConfirmModal(
+                'custom',
+                'Delete Link?',
+                `Remove "${link.title}" and its notes permanently?`,
+                () => {
+                    state.links = state.links.filter(l => l.id !== linkId);
+                    saveStateToStorage();
+                    renderAll();
+                    showToast('Link deleted');
+                }
+            );
+        }
+
+        function clearSampleData() {
+            state.links = state.links.filter(l => !l.isSample);
+            saveStateToStorage();
+            renderAll();
+            showToast('Sample data cleared');
+        }
+
+        // --- Search & Clipboard Utilities ---
+        function clearSearch() {
+            const input = document.getElementById('searchInput');
+            input.value = '';
+            state.searchQuery = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            renderLinks();
+            input.focus();
+        }
+
+        function copyUrl(url) {
+            // Safe clipboard copy using textarea + execCommand fallback for iframe compatibility
+            const textarea = document.createElement('textarea');
+            textarea.value = url;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('URL copied to clipboard');
+            } catch (err) {
+                showToast('Failed to copy URL', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // --- Data Export / Import / Reset ---
+        function toggleDataMenu() {
+            document.getElementById('dataMenuDropdown').classList.toggle('hidden');
+        }
+
+        function exportData() {
+            document.getElementById('dataMenuDropdown').classList.add('hidden');
+            const payload = {
+                app: 'LearnVault',
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                groups: state.groups,
+                links: state.links
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateStr = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `learnvault-backup-${dateStr}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('JSON backup exported');
+        }
+
+        function importData(event) {
+            document.getElementById('dataMenuDropdown').classList.add('hidden');
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!Array.isArray(parsed.groups) || !Array.isArray(parsed.links)) {
+                        throw new Error('Invalid backup format');
+                    }
+                    state.groups = parsed.groups.length ? parsed.groups : [...DEFAULT_GROUPS];
+                    state.links = parsed.links;
+                    state.activeGroupId = 'ALL';
+                    saveStateToStorage();
+                    renderAll();
+                    showToast(`Imported ${state.links.length} links successfully`);
+                } catch (err) {
+                    showToast('Invalid JSON backup file', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // --- Custom Confirmation Modal Logic ---
+        function openConfirmModal(type, title = '', message = '', onConfirm = null) {
+            document.getElementById('dataMenuDropdown').classList.add('hidden');
+            const modal = document.getElementById('confirmModal');
+            const titleEl = document.getElementById('confirmTitle');
+            const msgEl = document.getElementById('confirmMessage');
+            const btn = document.getElementById('confirmActionBtn');
+
+            if (type === 'clearAll') {
+                titleEl.textContent = 'Reset All Data?';
+                msgEl.textContent = 'This will permanently delete all your saved links, notes, and custom groups.';
+                btn.textContent = 'Reset Everything';
+                state.pendingConfirmCallback = () => {
+                    state.groups = [...DEFAULT_GROUPS];
+                    state.links = [];
+                    state.activeGroupId = 'ALL';
+                    saveStateToStorage();
+                    renderAll();
+                    showToast('All data cleared');
+                };
+            } else {
+                titleEl.textContent = title;
+                msgEl.textContent = message;
+                btn.textContent = 'Confirm';
+                state.pendingConfirmCallback = onConfirm;
+            }
+
+            btn.onclick = () => {
+                if (state.pendingConfirmCallback) state.pendingConfirmCallback();
+                closeConfirmModal();
+            };
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+            state.pendingConfirmCallback = null;
+        }
+
+        // --- Toast Notifications ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const bgClass = type === 'error' 
+                ? 'bg-rose-600 text-white' 
+                : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900';
+
+            toast.className = `px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0 ${bgClass}`;
+            toast.innerHTML = `
+                <span>${escapeHtml(message)}</span>
+            `;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        // --- Helper Utilities ---
+        function extractDomain(url) {
+            try {
+                const u = new URL(url);
+                return u.hostname.replace(/^www\./, '');
+            } catch {
+                return url;
+            }
+        }
+
+        function formatDate(timestamp) {
+            if (!timestamp) return '';
+            const d = new Date(timestamp);
+            return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function escapeAttr(str) {
+            if (!str) return '';
+            return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>
